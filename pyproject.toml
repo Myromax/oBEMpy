@@ -7,6 +7,8 @@ name = "obempy"
 version = "0.1.0"
 description = "Python port of the oBEM boundary element package"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",
