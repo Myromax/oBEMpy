@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "obempy"
+version = "0.1.0"
+description = "Python port of the oBEM boundary element package"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "sympy>=1.12",
+]
+
+[project.optional-dependencies]
+mesh = ["gmsh>=4.11"]
+test = ["pytest>=8", "gmsh>=4.11"]
+
+[tool.setuptools.packages.find]
+include = ["obempy*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
