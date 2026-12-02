@@ -1,7 +1,7 @@
 import pytest
 
 from obempy import Geometry
-from obempy.meshing import box_msh, sphere_msh
+from obempy.meshing import box_msh, capacitor_msh, sphere_msh, torus_msh
 
 
 def _cached(tmp_path_factory, make, name):
@@ -28,3 +28,15 @@ def sphere(tmp_path_factory):
 def box(tmp_path_factory):
     """box(h, order) -> unit cube surface (sharp edges), cached."""
     return _cached(tmp_path_factory, box_msh, "box")
+
+
+@pytest.fixture(scope="session")
+def torus(tmp_path_factory):
+    """torus(h, order) -> torus (R = 1, r = 0.4), cached."""
+    return _cached(tmp_path_factory, torus_msh, "torus")
+
+
+@pytest.fixture(scope="session")
+def capacitor(tmp_path_factory):
+    """capacitor(h) -> the two plates of the capacitor example, cached."""
+    return _cached(tmp_path_factory, capacitor_msh, "capacitor")

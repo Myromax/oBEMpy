@@ -37,7 +37,7 @@ X0 = np.array([[0, 0, 0], [0.3, 0.2, -0.1], [0.5, 0, 0], [0, -0.6, 0.3]], dtype=
 def l2_error(sl, sigma):
     """L2(G_h) error of sigma against sigma_ex at the radial projection."""
     X, W = triangle_rule(5)
-    y, J = sl.geometry(sl._all(), X)
+    y, J, _ = sl.geometry(sl._all(), X)
     f = sl.evaluate(sigma, X)
     yp = y / np.linalg.norm(y, axis=2, keepdims=True)
     ex = sigma_ex(yp.reshape(-1, 3)).reshape(f.shape)

@@ -40,7 +40,7 @@ class SingleLayer(BoundaryOperator):
     def _sources(self, sigma, order):
         order = order or 4 + max(self.fe.degree, 1)
         X, W = triangle_rule(order)
-        y, _ = self.geometry(self._all(), X)
+        y, _, _ = self.geometry(self._all(), X)
         fJ = self.density_times_J(sigma, X) * W[None, :, None]  # (Nint, Nq, m)
         return y.reshape(-1, 3), fJ.reshape(-1, fJ.shape[2])
 

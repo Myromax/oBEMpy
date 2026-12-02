@@ -16,6 +16,12 @@ Ported so far:
 | `EFIE` (solve, far field, RCS, scattered field) | `EFIE.m` |
 | `mie_pec_sphere` | `tools/miePECSphere.m` |
 | `quadrature`, `lagrange`, `legendre` | `tools/gaussSimplex.m`, `tensorQuad.m`, `lagrangeTriangle.m`, `LegPoly.m` |
+| `meshing`: `sphere_msh`, `torus_msh`, `capacitor_msh`, `box_msh` (gmsh API) | `tests/sphere.geo`, `torus.geo`, `examples/capacitor3d.geo` |
+
+Not ported on purpose: the volume-FEM parts of the MATLAB element classes
+(stiffness/mass assembly, 3D bases, `matrixarray`, `refTensorMatrices`,
+`geometryFactor`); they are not used by the boundary operators and live in
+oFEMpy.
 
 Operator matrices, load vectors and mass matrices agree with the MATLAB
 code to machine precision (H1 p = 1..3, H(curl)/H(div) p = 0..2 with all
@@ -41,11 +47,23 @@ sigma = np.linalg.solve(sl.assemble(), sl.load_vector(lambda x: x[:, 2]))
 u = sl.potential(sigma, np.array([[0.0, 0.0, 0.5]]))
 ```
 
+Examples (matplotlib for the plots; `--out DIR` saves PNGs, `--no-plot`
+only prints):
+
+| Python | MATLAB |
+|---|---|
+| `examples/capacitor_3d.py` | `examples/CapacitorExample3d.m` |
+| `examples/efie_scattering_sphere.py` | `examples/EFIEScatteringSphere.m` |
+| `examples/sphere_convergence.py` | `tests/sphereConvergence.m` |
+| `examples/laplace_studies.py order\|curved\|torus` | `tests/sphereOrder.m`, `sphereCurved.m`, `torusTest.m` |
+| `examples/efie_sphere.py` | `tests/efieTest.m` |
+
 Setup and tests:
 
 ```
 python -m venv .venv && .venv/bin/pip install -e ".[test]"
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest              # fast tests (~1.5 min)
+.venv/bin/python -m pytest -m examples  # run the example scripts (~3 min)
 .venv/bin/python examples/sphere_convergence.py 1 2 3
 .venv/bin/python examples/efie_sphere.py
 ```

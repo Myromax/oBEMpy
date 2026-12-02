@@ -60,7 +60,7 @@ class EFIE:
         E_s(r dir) = exp(1i k r) / r F(dir) + O(1/r^2),
         F = -1i k eta / (4 pi) dir x (dir x int_G j exp(-1i k dir.y) ds_y)."""
         X, W = triangle_rule(order)
-        y, _ = self.Va.geometry(self.Va._all(), X)
+        y, _, _ = self.Va.geometry(self.Va._all(), X)
         fJ = self.Va.density_times_J(self.j, X) * W[None, :, None]
         Jt = np.exp(-1j * self.k * np.atleast_2d(dirs) @ y.reshape(-1, 3).T) @ fJ.reshape(-1, 3)
         return -1j * self.k * self.eta / (4 * np.pi) * np.cross(dirs, np.cross(dirs, Jt))

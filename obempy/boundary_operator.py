@@ -244,8 +244,8 @@ class BoundaryOperator(ABC):
             idx = np.flatnonzero(key == k)
             Xo = self._to_original(X, pi[idx[0]])
             Yo = self._to_original(Y, pj[idx[0]])
-            Bx = self.fe.ref_basis(Xo, self.field)  # (Nq, nb, nc)
-            By = self.fe.ref_basis(Yo, self.field)
+            Bx = self.ref_basis(Xo)  # (Nq, nb, nc)
+            By = self.ref_basis(Yo)
             nc = Bx.shape[2]
             # K[(q, c, d), (a, b)] = fa_c(X_q) fb_d(Y_q)
             K = np.einsum("qac,qbd->qcdab", Bx, By).reshape(Nq * nc * nc, nb * nb)
@@ -317,10 +317,23 @@ class BoundaryOperator(ABC):
         return self._frame(self.mesh.elOrient[t], self.nodes[t], *lagrange_triangle(self.mesh.geoOrder, X))
 
     def geometry(self, t, X):
-        """Points x (nt, Nq, 3) and surface element J (nt, Nq) of the
-        elements t at the reference points X (Nq, 2)."""
-        _, J, x, _ = self.frame(t, X)
-        return x, J
+        """Points x (nt, Nq, 3), surface element J (nt, Nq) = |x_u x x_v| and
+        outer normal times surface element N (nt, Nq, 3) of the elements t
+        at the reference points X (Nq, 2), for flat and curved elements."""
+        _, J, x, n = self.frame(t, X)
+        return x, J, n * J[:, :, None]
+
+    def ref_basis(self, X):
+        """Reference quantities of the basis (see ``field``) at the points X
+        (Nq, 2): (Nq, DOFsPerElement, nc), nc = 2 for vector fields, 1 for
+        H1 functions, divergences and curls."""
+        return self.fe.ref_basis(X, self.field)
+
+    def basis(self, X):
+        """Reference basis at X: (Nq, DOFsPerElement) for scalar quantities,
+        (Nq, DOFsPerElement, 2) for vector fields."""
+        B = self.ref_basis(X)
+        return B[:, :, 0] if B.shape[2] == 1 else B
 
     # ------------------------------------------------ load, mass, evaluation
     def _all(self):
@@ -337,7 +350,7 @@ class BoundaryOperator(ABC):
         order = order or 4 + max(self.fe.degree, 1)
         X, W = triangle_rule(order)
         F, _, x, _ = self.frame(self._all(), X)
-        B = self.fe.ref_basis(X, self.field)  # (Nq, nb, nc)
+        B = self.ref_basis(X)  # (Nq, nb, nc)
         nt, Nq, m, nc = F.shape
         if callable(g):
             gq = np.asarray(g(x.reshape(-1, 3))).reshape(nt, Nq, m)
@@ -352,7 +365,7 @@ class BoundaryOperator(ABC):
         order = order or 4 + max(self.fe.degree, 1)
         X, W = triangle_rule(order)
         F, J, _, _ = self.frame(self._all(), X)
-        B = self.fe.ref_basis(X, self.field)
+        B = self.ref_basis(X)
         G = np.einsum("tqmc,tqmd->tqcd", F, F) / J[:, :, None, None]
         Me = np.einsum("q,tqcd,qac,qbd->tab", W, G, B, B)
         nb = self.fe.DOFsPerElement
@@ -364,7 +377,7 @@ class BoundaryOperator(ABC):
         """Quantity f of the discrete function sigma (Ndof,) times the surface
         element at the reference points X (Nq, 2): (Nint, Nq, m)."""
         F, _, _, _ = self.frame(self._all(), X)
-        B = self.fe.ref_basis(X, self.field)
+        B = self.ref_basis(X)
         s = np.asarray(sigma)[self.dofs]  # (Nint, nb)
         return np.einsum("tqmc,ta,qac->tqm", F, s, B)
 

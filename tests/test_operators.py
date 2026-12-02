@@ -73,3 +73,20 @@ def test_direct_formulation(sphere):
     t = np.linalg.solve(V, (M / 2 + K) @ g)
     u = sl.potential(t, X0) - dl.potential(g, X0)
     assert np.abs(u - u_ex(X0)).max() < 1e-3
+
+
+def test_operator_geometry_and_basis(sphere):
+    from obempy import HDivElement
+
+    m = sphere(1, 2)
+    X = np.array([[0.2, 0.3], [1 / 3, 1 / 3]])
+    sl = SingleLayer(m, H1Element(2))
+    x, J, N = sl.geometry(np.arange(m.Nint), X)
+    _, J2, x2, n = sl.frame(np.arange(m.Nint), X)
+    assert np.allclose(x, x2) and np.allclose(J, J2) and np.allclose(N, n * J[:, :, None])
+    assert np.allclose(np.linalg.norm(N, axis=2), J)
+    assert np.all(np.sum(x * N, axis=2) > 0)  # outer normal on the sphere
+    assert sl.basis(X).shape == (2, 6) and sl.ref_basis(X).shape == (2, 6, 1)
+    hd = SingleLayer(m, HDivElement(1))
+    assert hd.basis(X).shape == (2, 6, 2)
+    assert SingleLayer(m, HDivElement(1), "div").basis(X).shape == (2, 6)

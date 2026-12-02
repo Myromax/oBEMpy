@@ -61,7 +61,7 @@ def test_conformity(sphere, box, space, p, surface):
             for i, s in enumerate((0.2, 0.5, 0.8)):
                 X, Xp, Xm = _edge_point(mesh.el[t[0]], mesh.ed[e], s, 1e-6)
                 F, J, _, n = op.frame(t, X)
-                v = F[0, 0] @ (op.fe.ref_basis(X)[0].T @ sig[op.dofs[t[0]]]) / J[0, 0]
+                v = F[0, 0] @ (op.ref_basis(X)[0].T @ sig[op.dofs[t[0]]]) / J[0, 0]
                 tg = op.geometry(t, Xp)[0][0, 0] - op.geometry(t, Xm)[0][0, 0]
                 tg /= np.linalg.norm(tg)
                 val[side, i] = v @ tg if space == "HCurl" else v @ np.cross(tg, n[0, 0])
